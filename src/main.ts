@@ -128,7 +128,8 @@ let nudged = false;
 let touching = false;
 let pause = 0;
 function show(index: number) {
-  const stop = story.stops()[Math.max(0, Math.min(2, index))];
+  const stops = story.stops();
+  const stop = stops[Math.max(0, Math.min(stops.length - 1, index))];
   if (stop !== undefined) smooth?.scrollTo(stop, { duration: calm.matches ? 0 : 0.7 });
 }
 const position = () => {
@@ -138,7 +139,7 @@ const position = () => {
 function settle() {
   const at = position();
   const near = Math.round(at);
-  if (at < -0.01 || at > 2.01) resting = -1;
+  if (at < -0.01 || at > story.stops().length - 0.99) resting = -1;
   else if (Math.abs(at - near) < 0.005) resting = near;
   else if (nudged && !touching && nav.hidden && !riding) {
     // From outside, take the nearest. From a project, a small push moves on by one.
@@ -242,6 +243,8 @@ function scrollScene() {
   scrolling = false;
   const below = grounds.filter((node) => node.getBoundingClientRect().top <= 36).pop();
   root.classList.toggle("past", scrollY > 36);
+  // Clear while the cable hangs through it, solid once the contact text scrolls beneath.
+  root.classList.toggle("deep", footer.getBoundingClientRect().top < -24);
   // The rail stands in for the cable between the hero and the last section.
   const start = get("#home").offsetHeight;
   const end = scrollY + footer.getBoundingClientRect().top - innerHeight * 0.4;
@@ -262,6 +265,22 @@ addEventListener(
   },
   { passive: true },
 );
+
+// Without clipboard access, leave the address selected so it can still be copied by hand.
+const copied = get("#copied");
+let notice = 0;
+get("#copy").onclick = async () => {
+  const address = get(".mail");
+  try {
+    await navigator.clipboard.writeText(address.textContent!);
+    copied.textContent = arabic ? "تم نسخ البريد" : "Email copied";
+  } catch {
+    getSelection()?.selectAllChildren(address);
+    copied.textContent = arabic ? "تعذّر النسخ. العنوان محدَّد، انسخه يدوياً." : "Couldn’t copy. The address is selected, copy it by hand.";
+  }
+  clearTimeout(notice);
+  notice = window.setTimeout(() => (copied.textContent = ""), 5000);
+};
 
 function setPaused(stop: boolean) {
   // Changing motion mode changes sticky track heights. Preserve the reading position.

@@ -29,7 +29,7 @@ function box(node: HTMLElement) {
 }
 
 // The tile is a screenshot. The live site exists only while its dialog is open:
-// three embedded sites halved the scrolling speed of the whole page.
+// embedded sites halved the scrolling speed of the whole page.
 function createPreview(shot: HTMLAnchorElement) {
   const poster = shot.querySelector("img")!;
   const name = shot.closest("article")!.querySelector("h3")!.textContent!;
@@ -401,7 +401,7 @@ export function createStory() {
       const turn = turns.filter((at) => scroll >= at).length;
       if (turn !== shown) {
         shown = turn;
-        projects.dataset.ground = ["moss", "olive", "moss", "olive"][turn];
+        projects.dataset.ground = turn % 2 ? "olive" : "moss";
         grounds.forEach((ground, i) => ground.classList.toggle("lit", i < turn));
       }
       if (!across) return;
@@ -410,10 +410,10 @@ export function createStory() {
       const next = Math.round(x / vw);
       if (next === place) return;
       place = next;
-      count.textContent = `0${next + 1}/03`;
+      count.textContent = `0${next + 1}/0${chapters.length}`;
       // Not disabled, which would drop keyboard focus at either end.
       previous!.setAttribute("aria-disabled", String(next === 0));
-      following!.setAttribute("aria-disabled", String(next === 2));
+      following!.setAttribute("aria-disabled", String(next === chapters.length - 1));
     });
     // --p counts stops, 0 to 4. The packet waits at each one, then crosses to the next.
     const tripTop = box(trip).top;

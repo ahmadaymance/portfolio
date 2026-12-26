@@ -232,8 +232,8 @@ h2,
 .route,
 .pager,
 .face,
-.metrics dt,
-.case .tools,
+.case .kind,
+.facts dt,
 .when span,
 .syslog {
   font: 400 13px/1.5 var(--mono);
@@ -346,6 +346,9 @@ html:not(.menu-open) header[data-on="live"] {
 html:not(.menu-open):is(.paused, :has(.socket.connected)) header[data-on="live"] {
   --fg: var(--ink);
   transition-delay: 0.7s;
+}
+html.deep:not(.menu-open):is(.paused, :has(.socket.connected)) header[data-on="live"] {
+  background: var(--live);
 }
 header .action {
   background: var(--live);
@@ -513,6 +516,7 @@ header[data-on="live"] #menu:hover {
   }
   .nav-work {
     display: grid;
+    grid-template-columns: 1fr 1fr;
     grid-auto-rows: 1fr;
     gap: 16px;
     position: absolute;
@@ -1022,6 +1026,10 @@ h1 > * {
   position: absolute;
   top: 0;
 }
+/* Stacked, a linked project starts below the header instead of behind it. */
+#projects:not(.across) .chapter-anchor {
+  scroll-margin-top: 16px;
+}
 .gallery {
   position: relative;
   isolation: isolate;
@@ -1085,42 +1093,37 @@ h1 > * {
   font-size: clamp(48px, 7vw, 96px);
   line-height: 1;
 }
-.case .kind,
-.case .tools {
+.case .kind {
+  margin-bottom: 8px;
   color: var(--muted);
 }
-.case .kind {
-  margin-block: 10px 20px;
+.case .lead {
+  margin-block: 12px;
+  font-size: clamp(20px, 1.7vw, 28px);
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
 }
-.case .tools {
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
   margin-block: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.facts div {
+  display: contents;
+}
+.facts dt {
+  color: var(--muted);
+  line-height: 22px;
 }
 .case p {
   max-width: 44ch;
   text-wrap: pretty;
-}
-.metrics {
-  display: flex;
-  gap: 40px;
-  margin-top: 20px;
-}
-[dir="rtl"] .metrics {
-  justify-content: end;
-}
-[dir="rtl"] .case .tools {
-  text-align: end;
-}
-.metrics div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.metrics dd {
-  font: 700 clamp(32px, 3vw, 56px)/1 var(--display);
-  letter-spacing: -0.04em;
-}
-.metrics dt {
-  margin-top: 4px;
-  color: var(--muted);
 }
 /* Stacked, the gallery is several screens tall: hold one screen of lines behind it. */
 #projects:not(.across) .traces {
@@ -1143,16 +1146,16 @@ h1 > * {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   height: 100svh;
 }
-/* Three windows wide, without counting a visible scrollbar. */
+/* One window wide per project, without counting a visible scrollbar. */
 .across .track {
   display: flex;
   gap: 0;
-  width: 300%;
+  width: 500%;
   padding: 0;
   will-change: transform;
 }
 .across .project {
-  --shot: min(60vw, (100svh - 212px) * 25 / 16);
+  --shot: min(54vw, (100svh - 212px) * 25 / 16);
   flex: 1 0 0;
   grid-template-columns: var(--shot) minmax(0, 1fr);
   gap: 32px;
@@ -1211,10 +1214,14 @@ h1 > * {
     font-size: 15px;
     line-height: 1.45;
   }
-  .case .kind,
-  .case .tools,
-  .case .metrics {
+  .case .lead,
+  .facts {
     margin-block: 10px;
+  }
+  .facts {
+    gap: 4px 16px;
+    padding-top: 10px;
+    font-size: 14px;
   }
 }
 
@@ -1764,17 +1771,75 @@ footer.block {
   background: var(--live);
   color: var(--ink);
 }
+/* The end margin is the cable's: it comes down beside the heading and stops there. */
 footer h2 {
-  font-size: min(21vw, 34svh);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  max-width: 78vw;
+  /* Room for the socket and its console line, however short the heading. */
+  min-height: calc(112px + 5vw);
+  font-size: min(7vw, 13svh, 128px);
+}
+footer h2 span {
+  display: block;
+}
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px 5vw;
+}
+.paths section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 2px solid;
+  padding-top: 16px;
+}
+.paths h3 {
+  font-size: clamp(28px, 3vw, 48px);
+  text-transform: lowercase;
+}
+.paths p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+.paths ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 36px;
+  padding-inline-start: 18px;
+  font-weight: 500;
+}
+.paths .buttons {
+  margin-top: auto;
+  padding-top: 8px;
+}
+/* Only the footer's own two colours survive the inversion below. */
+footer .action {
+  background: var(--ink);
+  color: var(--live);
+}
+footer .action.outline {
+  background: none;
+  color: inherit;
+  border-color: currentColor;
+}
+footer .action.outline:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+footer .action:focus-visible {
+  outline-color: var(--ink);
+}
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
 }
 .mail {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  margin-top: clamp(16px, 5svh, 64px);
-  font-size: clamp(22px, min(3.6vw, 7svh), 68px);
+  min-height: 48px;
+  font-size: clamp(22px, 2.6vw, 44px);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -1785,14 +1850,8 @@ footer h2 {
 .mail:hover {
   text-decoration-thickness: 4px;
 }
-.terms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 5vw;
-}
-.terms p {
-  max-width: 40ch;
-  text-wrap: pretty;
+.closing {
+  font-weight: 500;
 }
 .bottom {
   display: flex;
@@ -1828,19 +1887,19 @@ footer h2 {
   outline-color: var(--ink);
 }
 /* The layer of light over the footer inverts these with everything else. */
-.story #contact .up {
+.story #contact :is(.up, .action:not(.outline)) {
   color: var(--unlit);
   background: var(--unlit-text);
 }
-.story .up:focus-visible {
+.story footer :is(.up, .action):focus-visible {
   outline-color: var(--unlit-text);
 }
 /* What a Cisco console prints when a cable goes in. */
 .syslog {
   position: absolute;
-  top: calc(36svh + clamp(35px, 5vw, 84px));
+  top: calc(128px + clamp(35px, 5vw, 84px));
   inset-inline-end: 5vw;
-  max-width: 36ch;
+  max-width: 20ch;
   direction: ltr;
   text-align: end;
   text-wrap: balance;
@@ -1892,7 +1951,7 @@ footer h2 {
   display: none;
   position: absolute;
   inset-inline-end: 5vw;
-  top: 36svh;
+  top: 112px;
   width: clamp(35px, 5vw, 84px);
   aspect-ratio: 1.7;
   border-radius: 12% / 19%;
@@ -1935,9 +1994,11 @@ footer h2 {
   background: var(--live);
   box-shadow: 0 0 0 1px #10110f;
 }
-@media (max-width: 720px) {
-  /* Below the address, which runs the full width here. */
-  .socket { inset-inline-end: 3vw; top: calc(200px + 22vw); }
+@media (max-width: 1199px) {
+  .syslog { display: none; }
+}
+@media (max-width: 740px) {
+  .socket { inset-inline-end: 3vw; top: 200px; }
 }
 body > .object {
   position: fixed;
@@ -1991,7 +2052,7 @@ html:lang(ar) body,
   letter-spacing: -0.04em;
 }
 /* Fixed-width Arabic is hard to read. */
-[dir="rtl"] :is(.eyebrow, .proof, .encapsulation-read, :is(.location, .face, .metrics, .when) [data-ar]:not(b)) {
+[dir="rtl"] :is(.eyebrow, .proof, .encapsulation-read, .case .kind, .facts dt, :is(.location, .face, .when) [data-ar]:not(b)) {
   font-family: Inter, var(--arabic);
 }
 [dir="rtl"] :is(h2, h3, .statement, .when b) {
@@ -2007,7 +2068,7 @@ html:lang(ar) body,
   line-height: 1.5;
 }
 [dir="rtl"] footer h2 {
-  font-size: clamp(40px, min(12vw, 22svh), 230px);
+  font-size: min(6.4vw, 12svh, 112px);
 }
 [dir="rtl"] .statement {
   font-size: clamp(30px, 4.4vw, 88px);
@@ -2118,31 +2179,34 @@ html:lang(ar) body,
   footer.block {
     padding-bottom: 16px;
   }
-  footer h2 {
-    font-size: 23vw;
+  footer h2,
+  [dir="rtl"] footer h2 {
+    min-height: 0;
+    max-width: calc(90vw - 44px);
+    font-size: 11.6vw;
+  }
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .paths section {
+    gap: 8px;
+  }
+  .paths .action {
+    flex-grow: 1;
+    padding-inline: 12px;
+  }
+  .paths .action:first-child {
+    flex-basis: 100%;
   }
   .mail {
     font-size: 6.3vw;
-  }
-  .syslog {
-    top: calc(256px + 22vw);
-    inset-inline-end: 3vw;
-    font-size: 12px;
-    max-width: 26ch;
-  }
-  [dir="rtl"] .syslog {
-    left: 3vw;
   }
   .bottom {
     gap: 0 24px;
   }
 }
 
-@media (max-width: 740px) and (max-height: 820px) {
-  .syslog {
-    display: none;
-  }
-}
 @media (max-width: 740px) and (max-height: 700px) {
   .story .stage {
     padding-block: 96px 16px;
@@ -2191,6 +2255,7 @@ html:lang(ar) body,
 }
 @media (scripting: none) {
   #lang,
+  #copy,
   #nav #motion,
   #menu {
     display: none;
